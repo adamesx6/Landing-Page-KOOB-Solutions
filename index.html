@@ -434,6 +434,10 @@
                   <input type="text" name="correoEmpresa" class="form-control" id="correoEmpresa" readonly
                     value="info@koobsolutions.com">
                 </div>
+                <div style="position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden;" aria-hidden="true">
+                  <label for="website">No completar este campo</label>
+                  <input type="text" name="website" id="website" tabindex="-1" autocomplete="off" value="">
+                </div>
                 <div class="my-3">
                   <div class="loading">Loading</div>
                   <div class="error-message"></div>
@@ -444,9 +448,6 @@
               </form>
               <script type="text/javascript"
               src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-
-            <script type="text/javascript">
-              emailjs.init('user_ojMBkkLlijlxRCm8UuXjr')</script>
           </div>
             </div>
 
@@ -478,6 +479,8 @@
   <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
   <script src="assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
   <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/quote-sender.js"></script>
   <script src="assets/js/formContact.js"></script>
 
 
