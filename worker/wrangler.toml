@@ -1,0 +1,11 @@
+# Configuración del Worker. No contiene secretos.
+# La clave de Sidobe NO va aquí: se guarda con `wrangler secret put SIDOBE_SECRET_KEY`.
+name = "koob-quote-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Número de KOOB registrado en Sidobe, en E.164.
+SENDER_PHONE = "+18297817899"
+# Orígenes de la web que pueden llamar al proxy, separados por comas. Ajustar al dominio real.
+ALLOWED_ORIGINS = "https://koobsolutions.com,https://www.koobsolutions.com"
