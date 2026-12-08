@@ -47,6 +47,7 @@ Cualquier otro enlace local roto hace fallar la comprobación.
 ## Pruebas
 
 - Viven en `tests/` y el nombre debe acabar en `.test.js` (`npm test` ejecuta `tests/*.test.js` con `node --test`).
+- Las del proxy viven en `worker/test/` y también corren en `npm test` y `npm run ci`. Solas: `node --test worker/`. Simulan Sidobe; nunca envían mensajes reales. Ver `worker/README.md`.
 - Las pruebas de `check-site` crean copias temporales de `index.html` con un enlace roto, un id repetido o una etiqueta sin cerrar, y comprueban que el script falla. No modifican el `index.html` del repo.
 - Las pruebas de navegador (Chromium con Playwright) no forman parte de `npm run ci` en esta fase.
 
