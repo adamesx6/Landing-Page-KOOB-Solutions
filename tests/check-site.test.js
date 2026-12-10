@@ -33,11 +33,11 @@ function reemplazarUna(buscar, por) {
   };
 }
 
-test('index.html real pasa la comprobación y avisa de la excepción conocida', () => {
+test('index.html real pasa la comprobación sin avisos', () => {
   const { codigo, salida } = comprobar(INDEX);
   assert.strictEqual(codigo, 0, salida);
   assert.match(salida, /correcto/);
-  assert.match(salida, /apple-touch-icon\.png/);
+  assert.doesNotMatch(salida, /apple-touch-icon\.png/);
 });
 
 test('un href local roto hace fallar la comprobación', () => {
@@ -52,7 +52,7 @@ test('un href local roto hace fallar la comprobación', () => {
 });
 
 test('un src local roto hace fallar la comprobación', () => {
-  const copia = copiaDeIndex(reemplazarUna('assets/img/LOGO.png"', 'assets/img/NO-EXISTE.png"'));
+  const copia = copiaDeIndex(reemplazarUna('src="assets/img/LOGO.png"', 'src="assets/img/NO-EXISTE.png"'));
   try {
     const { codigo, salida } = comprobar(copia.archivo);
     assert.notStrictEqual(codigo, 0);

@@ -38,7 +38,7 @@ Los comentarios HTML y el contenido de `<script>` y `<style>` se ignoran.
 
 **Excepciones conocidas.** Hay una lista en `EXCEPCIONES_CONOCIDAS` (`scripts/check-site.mjs`). Un enlace de esa lista que falte produce un aviso, no un error:
 
-- `assets/img/apple-touch-icon.png`: no existe en el repo. Lo arregla T6. Quitar la entrada de la lista al resolverlo.
+- Ninguna por ahora (la de `apple-touch-icon.png` se resolvió en T6).
 
 Cualquier otro enlace local roto hace fallar la comprobación.
 
