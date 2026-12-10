@@ -78,7 +78,7 @@
           <p class="hero-texto">Somos una Software Factory: diseñamos y construimos software a la medida, de la idea a
             la entrega, para que tu negocio trabaje mejor.</p>
           <div class="acciones">
-            <a href="#footer" class="btn-koob btn-koob-primario scrollto">Cotiza tu proyecto</a>
+            <a href="#cotizador" class="btn-koob btn-koob-primario scrollto">Cotiza tu proyecto</a>
             <a href="https://wa.me/18297817899" class="btn-koob btn-koob-whatsapp" target="_blank" rel="noopener"><i
                 class="bi bi-whatsapp" aria-hidden="true"></i> Escríbenos por WhatsApp</a>
           </div>
@@ -217,7 +217,7 @@
           </div>
         </div>
 
-        <p class="cta-servicios"><a href="#footer" class="btn-koob btn-koob-primario scrollto">Cotiza tu proyecto</a></p>
+        <p class="cta-servicios"><a href="#cotizador" class="btn-koob btn-koob-primario scrollto">Cotiza tu proyecto</a></p>
 
       </div>
     </section>
@@ -359,6 +359,128 @@
       </div>
     </section>
 
+    <!-- ======= Cotizador por pasos (T4) ======= -->
+    <section id="cotizador" class="cotizador seccion-t3" aria-labelledby="cotizador-titulo">
+      <div class="container">
+        <header class="section-header">
+          <h2 id="cotizador-titulo">Pide tu cotización</h2>
+          <p class="lead">Cuéntanos qué necesitas en cinco pasos. Es una solicitud: no calcula precios y no te compromete.</p>
+        </header>
+        <div class="cot-tarjeta" id="cot-tarjeta">
+          <form id="quoteForm" novalidate>
+            <p class="cot-paso-texto" id="cot-paso-texto" aria-live="polite">Paso 1 de 5</p>
+            <div class="cot-progreso" id="cot-progreso" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" aria-label="Progreso del cotizador"><i id="cot-barra" style="width:20%"></i></div>
+
+          <div class="cot-paso" data-step="1">
+            <h3>¿Qué quieres construir?</h3>
+          <fieldset class="cot-grupo" data-step-field="tipo"><legend>Tipo de proyecto</legend>
+            <label class="cot-opcion"><input type="radio" name="tipo" value="Aplicación web"><span>Aplicación web</span></label>
+            <label class="cot-opcion"><input type="radio" name="tipo" value="App móvil"><span>App móvil</span></label>
+            <label class="cot-opcion"><input type="radio" name="tipo" value="Sistema a la medida"><span>Sistema a la medida</span></label>
+            <label class="cot-opcion"><input type="radio" name="tipo" value="Otro / no estoy seguro"><span>Otro / no estoy seguro</span></label>
+            <p class="cot-error" data-error-for="tipo" hidden></p>
+          </fieldset>
+          
+          </div>
+
+          <div class="cot-paso" data-step="2" hidden>
+            <h3>¿Qué tan grande es?</h3>
+          <fieldset class="cot-grupo" data-step-field="alcance"><legend>Alcance</legend>
+            <label class="cot-opcion"><input type="radio" name="alcance" value="Algo sencillo (pocas pantallas)"><span>Algo sencillo (pocas pantallas)</span></label>
+            <label class="cot-opcion"><input type="radio" name="alcance" value="Mediano (varios módulos)"><span>Mediano (varios módulos)</span></label>
+            <label class="cot-opcion"><input type="radio" name="alcance" value="Grande (varios equipos o sedes)"><span>Grande (varios equipos o sedes)</span></label>
+            <p class="cot-error" data-error-for="alcance" hidden></p>
+          </fieldset>
+          
+          </div>
+
+          <div class="cot-paso" data-step="3" hidden>
+            <h3>¿Para cuándo lo necesitas?</h3>
+          <fieldset class="cot-grupo" data-step-field="plazo"><legend>Plazo</legend>
+            <label class="cot-opcion"><input type="radio" name="plazo" value="Lo antes posible"><span>Lo antes posible</span></label>
+            <label class="cot-opcion"><input type="radio" name="plazo" value="En 1 a 3 meses"><span>En 1 a 3 meses</span></label>
+            <label class="cot-opcion"><input type="radio" name="plazo" value="Más de 3 meses"><span>Más de 3 meses</span></label>
+            <label class="cot-opcion"><input type="radio" name="plazo" value="Sin fecha definida"><span>Sin fecha definida</span></label>
+            <p class="cot-error" data-error-for="plazo" hidden></p>
+          </fieldset>
+          
+          </div>
+
+          <div class="cot-paso" data-step="4" hidden>
+            <h3>¿Qué presupuesto tienes pensado?</h3>
+          <fieldset class="cot-grupo" data-step-field="presupuesto"><legend>Presupuesto aproximado</legend>
+            <label class="cot-opcion"><input type="radio" name="presupuesto" value="Menos de RD$ 100,000"><span>Menos de RD$ 100,000</span></label>
+            <label class="cot-opcion"><input type="radio" name="presupuesto" value="RD$ 100,000 a 300,000"><span>RD$ 100,000 a 300,000</span></label>
+            <label class="cot-opcion"><input type="radio" name="presupuesto" value="Más de RD$ 300,000"><span>Más de RD$ 300,000</span></label>
+            <label class="cot-opcion"><input type="radio" name="presupuesto" value="Prefiero que me orienten"><span>Prefiero que me orienten</span></label>
+            <p class="cot-error" data-error-for="presupuesto" hidden></p>
+          </fieldset>
+          <p class="cot-ayuda">Es un aproximado, no te compromete.</p>
+          </div>
+
+          <div class="cot-paso" data-step="5" hidden>
+            <h3>¿Cómo te contactamos?</h3>
+            <div class="cot-campo">
+              <label for="cot-nombre">Nombre (obligatorio)</label>
+              <input type="text" id="cot-nombre" name="nombre" autocomplete="name" maxlength="100" placeholder="Tu nombre">
+              <p class="cot-error" data-error-for="nombre" hidden></p>
+            </div>
+            <div class="cot-campo">
+              <label for="cot-telefono">Teléfono con WhatsApp (obligatorio)</label>
+              <input type="tel" id="cot-telefono" name="telefono" autocomplete="tel" inputmode="tel" placeholder="829-781-7899">
+              <p class="cot-ayuda">Ejemplo: 829-781-7899</p>
+              <p class="cot-error" data-error-for="telefono" hidden></p>
+            </div>
+            <div class="cot-campo">
+              <label for="cot-correo">Correo (obligatorio)</label>
+              <input type="email" id="cot-correo" name="correo" autocomplete="email" maxlength="254" placeholder="tu@correo.com">
+              <p class="cot-error" data-error-for="correo" hidden></p>
+            </div>
+            <div class="cot-consentimiento">
+              <label class="cot-check"><input type="checkbox" id="cot-consentimiento" name="consentimiento"><span>Acepto que KOOB me escriba por WhatsApp</span></label>
+              <p class="cot-error" data-error-for="consentimiento" hidden></p>
+            </div>
+            <div class="cot-honeypot" aria-hidden="true">
+              <label for="cot-website">No completar este campo</label>
+              <input type="text" name="website" id="cot-website" tabindex="-1" autocomplete="off" value="">
+            </div>
+          </div>
+
+          <div class="cot-navegacion">
+            <button type="button" class="btn-koob btn-koob-secundario" id="cot-atras" hidden>Atrás</button>
+            <button type="button" class="btn-koob btn-koob-primario" id="cot-siguiente">Siguiente</button>
+            <button type="submit" class="btn-koob btn-koob-primario" id="cot-enviar" hidden>Enviar solicitud</button>
+          </div>
+          <p class="cot-error cot-error-general" id="cot-error-paso" role="alert" hidden></p>
+          </form>
+
+          <div class="cot-estado" id="cot-enviando" role="status" hidden>
+            <span class="cot-spinner" aria-hidden="true"></span>
+            <h3>Enviando tu solicitud…</h3>
+            <p class="cot-ayuda">Esto toma unos segundos. No cierres la página.</p>
+          </div>
+
+          <div class="cot-estado cot-exito" id="cot-exito" hidden>
+            <div class="cot-alerta cot-alerta-ok" role="status"><strong id="cot-exito-titulo" tabindex="-1"></strong></div>
+            <h3>Resumen</h3>
+            <p class="cot-resumen" id="cot-resumen"></p>
+            <div class="cot-acciones">
+              <a class="btn-koob btn-koob-whatsapp" id="cot-whatsapp" href="https://wa.me/18297817899" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> Continuar por WhatsApp</a>
+              <a class="btn-koob btn-koob-secundario" href="#hero">Volver al inicio</a>
+            </div>
+          </div>
+
+          <div class="cot-estado cot-fallo" id="cot-fallo" hidden>
+            <div class="cot-alerta cot-alerta-error" role="alert"><strong>No pudimos enviar tu solicitud</strong><span id="cot-fallo-texto"></span></div>
+            <div class="cot-acciones">
+              <button type="button" class="btn-koob btn-koob-primario" id="cot-reintentar">Reintentar</button>
+              <button type="button" class="btn-koob btn-koob-secundario" id="cot-editar">Revisar mis datos</button>
+              <a class="btn-koob btn-koob-whatsapp" id="cot-whatsapp-error" href="https://wa.me/18297817899" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> Escribir por WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section><!-- End Cotizador -->
 
   </main>
   <!-- End #main -->
@@ -494,6 +616,7 @@
   <script src="assets/js/config.js"></script>
   <script src="assets/js/quote-sender.js"></script>
   <script src="assets/js/formContact.js"></script>
+  <script src="assets/js/quote.js"></script>
 
 
   <!-- Template Main JS File -->
