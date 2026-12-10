@@ -15,12 +15,7 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // Enlaces rotos que se conocen y se aceptan temporalmente. Solo se avisan; no hacen fallar la comprobación.
 // Añadir aquí solo con motivo documentado y con un plan para resolverlos.
-export const EXCEPCIONES_CONOCIDAS = [
-  {
-    ruta: 'assets/img/apple-touch-icon.png',
-    motivo: 'Falta en el repositorio. Lo arregla T6.',
-  },
-];
+export const EXCEPCIONES_CONOCIDAS = [];
 
 // Etiquetas principales de la página que deben abrirse y cerrarse correctamente.
 // A propósito no se comprueban todos los <div>: el alcance de esta comprobación es lo básico.
