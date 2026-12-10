@@ -7,9 +7,15 @@
 // Entorno:
 //   SIDOBE_SECRET_KEY  secreto del Worker (`wrangler secret put`). Nunca en el repo.
 //   SENDER_PHONE       número de KOOB registrado en Sidobe, en E.164.
-//   ALLOWED_ORIGINS    orígenes permitidos para CORS, separados por comas.
+//   ALLOWED_ORIGIN     origen permitido para CORS (uno o varios separados por comas). Se acepta también el
+//                      nombre antiguo ALLOWED_ORIGINS.
+//   RATE_KV            binding de Cloudflare KV con los contadores de límites (ver rate-limit.js).
+//   RATE_IP_MAX, RATE_IP_WINDOW_SECONDS, RATE_PHONE_MAX, RATE_PHONE_WINDOW_SECONDS, DEDUP_WINDOW_SECONDS
+//                      opcionales: ajustan los límites de envío.
 //
 // Las respuestas nunca incluyen la clave ni detalles de Sidobe: solo status y, en `invalid`, un código propio.
+
+import { KVStore, checkIp, checkPhone, limitsFromEnv } from './rate-limit.js';
 
 export const SIDOBE_BASE = 'https://api.sidobe.com/wa/v1';
 export const MAX_MESSAGE = 1000;
@@ -78,7 +84,7 @@ export function validateBody(body) {
 }
 
 function allowedOrigins(env) {
-  return String(env.ALLOWED_ORIGINS || '')
+  return String(env.ALLOWED_ORIGIN || env.ALLOWED_ORIGINS || '')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
@@ -108,6 +114,7 @@ function json(payload, httpStatus, cors) {
 }
 
 const OK = { status: 'ok' };
+const RATE_LIMITED = { status: 'fallback', code: 'RATE_LIMITED' };
 const FALLBACK = { status: 'fallback' };
 const invalid = (code) => ({ status: 'invalid', code });
 
@@ -158,6 +165,7 @@ function logFailure(path, result) {
 /** Crea el manejador. `deps.fetch` permite simular Sidobe en las pruebas. */
 export function createHandler(deps = {}) {
   const timeoutMs = deps.timeoutMs ?? SIDOBE_TIMEOUT_MS;
+  const nowFn = deps.now ?? Date.now;
 
   return async function handle(request, env = {}) {
     const fetchImpl = deps.fetch ?? globalThis.fetch;
@@ -179,6 +187,24 @@ export function createHandler(deps = {}) {
     const contentType = request.headers.get('Content-Type') || '';
     if (!contentType.toLowerCase().startsWith('application/json')) {
       return json(invalid('UNSUPPORTED_MEDIA_TYPE'), 415, cors);
+    }
+
+    // Almacén de contadores: sin él no se envía nada (falla cerrado, para que no sirva de vía de spam).
+    const store = deps.store ?? (env.RATE_KV ? new KVStore(env.RATE_KV) : null);
+    if (!store) {
+      console.error('[config] falta el binding RATE_KV: no se envía ningún mensaje');
+      return json(FALLBACK, 200, cors);
+    }
+    const limits = limitsFromEnv(env);
+    const rateLimited = (retryAfter) => json(RATE_LIMITED, 429, { ...cors, 'Retry-After': String(retryAfter) });
+
+    // Límite por IP, antes de leer el cuerpo.
+    try {
+      const ipCheck = await checkIp(store, request.headers.get('CF-Connecting-IP'), limits, nowFn());
+      if (!ipCheck.allowed) return rateLimited(ipCheck.retryAfter);
+    } catch {
+      console.error('[rate-limit] error del almacén de contadores (IP)');
+      return json(FALLBACK, 200, cors);
     }
 
     const declared = Number(request.headers.get('Content-Length') || 0);
@@ -218,6 +244,15 @@ export function createHandler(deps = {}) {
     const sender = normalizePhone(env.SENDER_PHONE);
     if (typeof secret !== 'string' || !secret || !sender) {
       console.error('[config] falta SIDOBE_SECRET_KEY o SENDER_PHONE no es E.164');
+      return json(FALLBACK, 200, cors);
+    }
+
+    // Límites por teléfono y un solo mensaje por número dentro de la ventana.
+    try {
+      const phoneCheck = await checkPhone(store, phone, limits, nowFn());
+      if (!phoneCheck.allowed) return rateLimited(phoneCheck.retryAfter);
+    } catch {
+      console.error('[rate-limit] error del almacén de contadores (teléfono)');
       return json(FALLBACK, 200, cors);
     }
 

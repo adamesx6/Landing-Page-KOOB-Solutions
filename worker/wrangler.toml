@@ -7,5 +7,17 @@ compatibility_date = "2026-12-01"
 [vars]
 # Número de KOOB registrado en Sidobe, en E.164.
 SENDER_PHONE = "+18297817899"
-# Orígenes de la web que pueden llamar al proxy, separados por comas. Ajustar al dominio real.
-ALLOWED_ORIGINS = "https://koobsolutions.com,https://www.koobsolutions.com"
+# Origen de la web que puede llamar al proxy (varios, separados por comas). Ajustar al dominio real.
+ALLOWED_ORIGIN = "https://koobsolutions.com,https://www.koobsolutions.com"
+# Límites de envío (opcionales; estos son los valores por defecto).
+# RATE_IP_MAX = "10"
+# RATE_IP_WINDOW_SECONDS = "3600"
+# RATE_PHONE_MAX = "3"
+# RATE_PHONE_WINDOW_SECONDS = "86400"
+# DEDUP_WINDOW_SECONDS = "600"
+
+# Contadores de límites. Crear el namespace con `npx wrangler kv namespace create RATE_KV`
+# y poner aquí el id que devuelva (sustituir REEMPLAZAR_CON_ID_DEL_NAMESPACE).
+[[kv_namespaces]]
+binding = "RATE_KV"
+id = "REEMPLAZAR_CON_ID_DEL_NAMESPACE"

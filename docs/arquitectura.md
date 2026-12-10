@@ -37,6 +37,7 @@ Respuesta: `{"status": "ok" | "fallback" | "invalid", "code"?: "..."}`.
 |---|---|---|
 | `ok` | Sidobe envió el WhatsApp | Pantalla de éxito |
 | `fallback` | El proxy no pudo enviar (el número no tiene WhatsApp, o Sidobe respondió `INVALID_DEVICE_WHATSAPP`) | Enviar por EmailJS |
+| `fallback` con HTTP 429 y `code: "RATE_LIMITED"` | Se superó un límite de envío (IP, teléfono, o ya hay un mensaje reciente a ese número). Incluye `Retry-After` | Enviar por EmailJS (la web ya trata 429 como respaldo) |
 | `invalid` | Los datos no pasan la validación (campos, consentimiento, honeypot, más de 1000 caracteres) | Mostrar el error de validación, **sin** respaldo |
 
 ### Reglas de respaldo (EmailJS)
@@ -56,7 +57,7 @@ Con `invalid` no hay respaldo. Si Sidobe responde `INVALID_DEVICE_WHATSAPP`, el 
 - La URL del proxy se configura en `assets/js/config.js` (`PROXY_URL`, vacía por defecto).
 - Honeypot, validación en cliente y servidor, `textContent` en lugar de `innerHTML`.
 - CORS del proxy restringido al dominio de KOOB (configurable).
-- Límite de envíos por IP y por teléfono, y un solo mensaje por número en una ventana de tiempo.
+- Límite de envíos por IP (`CF-Connecting-IP`) y por teléfono, y un solo mensaje por número en una ventana configurable (10 min por defecto), con contadores en Cloudflare KV (`RATE_KV`). Si no hay almacén o falla, el proxy no envía nada y responde `fallback`. Cuerpo máximo 8 KB (413). Origen no permitido: 403. Detalle en `worker/README.md`.
 - No se cargan scripts de CDN sin SRI al final.
 - Las pruebas simulan Sidobe y nunca envían mensajes reales.
 
