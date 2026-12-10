@@ -1,6 +1,7 @@
 // Pruebas del proxy. Sidobe siempre se simula: ninguna prueba hace peticiones reales.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { MemoryStore } from '../src/rate-limit.js';
 import { createHandler, normalizePhone, MAX_MESSAGE, SIDOBE_BASE } from '../src/index.js';
 
 // Valores ficticios, solo para pruebas.
@@ -61,7 +62,7 @@ function mockFetch(routes) {
 /** Ejecuta el handler, silencia console.error y devuelve respuesta, cuerpo, texto y logs. */
 async function run(routes, req, env = ENV) {
   const fetch = mockFetch(routes);
-  const handle = createHandler({ fetch, timeoutMs: 200 });
+  const handle = createHandler({ fetch, timeoutMs: 200, store: new MemoryStore() });
   const original = console.error;
   const logs = [];
   console.error = (...args) => logs.push(args.join(' '));
