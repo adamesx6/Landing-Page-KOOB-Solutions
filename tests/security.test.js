@@ -41,10 +41,20 @@ test('el script de EmailJS usa versión exacta y crossorigin', () => {
   assert.match(tag[0], /crossorigin="anonymous"/);
 });
 
-// Pendiente: el hash SRI requiere descargar el archivo del CDN (scripts/sri-emailjs.mjs --write).
-test('el script de EmailJS tiene integrity sha384', { todo: 'calcular con scripts/sri-emailjs.mjs --write' }, () => {
+// Hash calculado con scripts/sri-emailjs.mjs y contrastado con dist/email.min.js del paquete npm
+// @emailjs/browser@3.12.1. Si cambia la versión, recalcular con `node scripts/sri-emailjs.mjs --write`.
+const SRI_EMAILJS = {
+  '3.12.1': 'sha384-VDbnsk/qjpIVHPQMkJiROI+vW/7cw0k8TFYVLUabm7EWoLEDwcXh09XQ6gQ86Y0B',
+};
+
+test('el script de EmailJS tiene integrity sha384 de su versión exacta', () => {
   const tag = read('index.html').match(/<script[^>]*emailjs[^>]*>/i)[0];
-  assert.match(tag, /integrity="sha384-[A-Za-z0-9+/=]{64}"/);
+  const integrity = tag.match(/\sintegrity="(sha384-[A-Za-z0-9+/]{64})"/);
+  assert.ok(integrity, 'falta integrity="sha384-..." en el script de EmailJS');
+  const version = tag.match(/@emailjs\/browser@(\d+\.\d+\.\d+)\//)[1];
+  assert.ok(SRI_EMAILJS[version], `no hay hash conocido para EmailJS ${version}`);
+  assert.equal(integrity[1], SRI_EMAILJS[version], 'el hash no corresponde a la versión cargada');
+  assert.match(tag, /crossorigin="anonymous"/, 'SRI en otro origen exige crossorigin');
 });
 
 test('CSP y referrer por meta con lo que usa la web', () => {

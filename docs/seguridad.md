@@ -6,7 +6,7 @@ Revisión de la landing, el cotizador y el proxy (Cloudflare Worker). Sin claves
 
 | # | Hallazgo | Riesgo | Estado |
 |---|---|---|---|
-| 1 | Script de EmailJS del CDN con `@3` (versión flotante) y sin `integrity`/`crossorigin` | Si el CDN o el paquete se comprometen, el atacante ejecuta código en la web y lee los datos del formulario | Versión fijada y `crossorigin` añadido. **Falta `integrity`** (ver pendientes) |
+| 1 | Script de EmailJS del CDN con `@3` (versión flotante) y sin `integrity`/`crossorigin` | Si el CDN o el paquete se comprometen, el atacante ejecuta código en la web y lee los datos del formulario | Corregido: versión exacta `3.12.1`, `integrity` sha384 y `crossorigin`. Una prueba de navegador comprueba que un script manipulado queda bloqueado |
 | 2 | Sin CSP ni política de referrer | Un XSS o un recurso externo no estaría limitado | Corregido con meta (ver abajo) |
 | 3 | El proxy dejaba pasar enlaces en `name` y `summary`. Un atacante podía llamar al proxy directamente (sin Origin) con un texto de phishing y un teléfono ajeno; el mensaje sale desde el número verificado de KOOB | Spam/phishing a números de terceros con la reputación de KOOB | Corregido: se rechazan URL y dominios (los correos del resumen se permiten) |
 | 4 | CORS solo protege a navegadores; `curl` sin `Origin` pasa | Abuso programático | Mitigado por límites por IP/teléfono, 1 mensaje por número en 10 min, consentimiento obligatorio y validación. No se puede cerrar del todo sin captcha (ver riesgos) |
@@ -23,16 +23,17 @@ Revisión de la landing, el cotizador y el proxy (Cloudflare Worker). Sin claves
   - `style-src` lleva `unsafe-inline` porque la plantilla usa atributos `style` y las librerías fijan estilos por JS.
   - `connect-src` permite el proxy en `*.workers.dev`. Si el Worker usa un dominio propio, hay que añadirlo aquí.
   - Una etiqueta meta **no** admite `frame-ancestors`, `report-uri` ni `sandbox`, ni cabeceras como HSTS o `X-Content-Type-Options`.
-- `index.html`: EmailJS fijado a `@emailjs/browser@3.12.1` con `crossorigin="anonymous"` y `referrerpolicy="no-referrer"`.
+- `index.html`: EmailJS fijado a `@emailjs/browser@3.12.1` con `integrity="sha384-VDbnsk/qjpIVHPQMkJiROI+vW/7cw0k8TFYVLUabm7EWoLEDwcXh09XQ6gQ86Y0B"`, `crossorigin="anonymous"` y `referrerpolicy="no-referrer"`. El hash se calculó con `scripts/sri-emailjs.mjs` sobre el archivo de jsDelivr y coincide con `dist/email.min.js` del paquete npm oficial. Si cambia la versión: `node scripts/sri-emailjs.mjs --write` y actualizar `SRI_EMAILJS` en `tests/security.test.js`.
 - `worker/src/index.js`: `hasLink()` rechaza URL, `www.`, `wa.me`, acortadores y dominios comunes en nombre y resumen (código `INVALID_NAME`/`INVALID_SUMMARY`).
 - `scripts/sri-emailjs.mjs`: calcula el hash SRI y, con `--write`, lo inserta en `index.html`.
-- Pruebas: `tests/security.test.js` (sin `innerHTML`/`eval` en `assets/js` ni `worker`, CSP, EmailJS, sin scripts en línea, sin claves, este documento), `worker/test/worker.test.js` (enlaces), `tests/e2e/seguridad.spec.cjs` (la página carga con la CSP sin bloqueos).
+- Pruebas: `tests/security.test.js` (sin `innerHTML`/`eval` en `assets/js` ni `worker`, CSP, EmailJS con versión exacta e `integrity` del hash esperado, sin scripts en línea, sin claves, este documento), `worker/test/worker.test.js` (enlaces), `worker/test/limites.test.js` (entradas límite: mensaje de 1000/1001 caracteres, nombre 2/100, teléfono 8/15 dígitos, correo 254/255, cuerpo de 8 KiB exactos y en bytes UTF-8, consentimiento no booleano, HTML literal, `__proto__`), `tests/e2e/seguridad.spec.cjs` (la página carga con la CSP y el EmailJS real sin bloqueos; un EmailJS manipulado queda bloqueado por SRI).
+- Pruebas de navegador funcionales (`front`, `contacto`, `quote`): usan un EmailJS simulado que no envía nada; como el SRI lo bloquearía, `tests/e2e/apoyo.cjs` les sirve una copia de `index.html` sin `integrity` solo dentro de la prueba. El archivo real no cambia y el SRI lo cubren las pruebas anteriores.
 
 ## Riesgos y pendientes
 
 ### Tareas manuales del usuario
 
-1. **Añadir `integrity` al script de EmailJS.** En este entorno no hubo acceso a la red para descargar el archivo, así que no se inventó un hash (rompería el script). Ejecutar con red: `node scripts/sri-emailjs.mjs --write`, revisar el cambio y comprobar el formulario. Después la prueba marcada como «todo» en `tests/security.test.js` pasará. Si EmailJS publica otra versión, repetirlo.
+1. **Al actualizar EmailJS**, recalcular el hash con `node scripts/sri-emailjs.mjs --write` (necesita red), añadirlo a `SRI_EMAILJS` en `tests/security.test.js` y probar el formulario. Sin eso, el navegador bloquea el script y el respaldo por correo deja de funcionar.
 2. **Restringir el dominio permitido en EmailJS** (panel de EmailJS, ajustes de seguridad: «dominio permitido» solo el dominio de KOOB) y activar un límite de envíos.
 3. **Rotar la clave pública de EmailJS** (la actual está en el historial del repositorio) y actualizar `publicKey` en `assets/js/config.js`.
 4. Registrar el número en Sidobe, guardar `SIDOBE_SECRET_KEY` como secreto del Worker, crear el namespace KV (`RATE_KV`) y poner su id en `wrangler.toml`; ajustar `ALLOWED_ORIGIN` al dominio real.

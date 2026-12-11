@@ -2,13 +2,22 @@
 // Los recursos externos se simulan: no se contacta con ningún servicio real.
 const { test, expect } = require('@playwright/test');
 
-const EMAILJS_SIMULADO = 'window.emailjs = { init() {}, send() { return Promise.resolve(); } };';
+const { EMAILJS_URL, emailjsReal } = require('./apoyo.cjs');
 
-async function simularExternos(page) {
+// EmailJS real (bytes del paquete npm @emailjs/browser instalado con --no-save): así el navegador
+// comprueba el hash SRI de verdad. Solo se carga la librería; ninguna prueba envía correos.
+const EMAILJS_REAL = emailjsReal();
+
+async function simularExternos(page, { emailjs = EMAILJS_REAL } = {}) {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
     const url = route.request().url();
-    if (url.includes('@emailjs/browser')) {
-      return route.fulfill({ status: 200, contentType: 'text/javascript', body: EMAILJS_SIMULADO });
+    if (EMAILJS_URL.test(url)) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'text/javascript',
+        headers: { 'access-control-allow-origin': '*' },
+        body: emailjs ?? '',
+      });
     }
     if (url.includes('fonts.googleapis.com')) {
       return route.fulfill({ status: 200, contentType: 'text/css', body: '' });
@@ -18,6 +27,7 @@ async function simularExternos(page) {
 }
 
 test('la página carga con la CSP sin errores de bloqueo', async ({ page }) => {
+  expect(EMAILJS_REAL, 'falta: npm install --no-save @emailjs/browser@3.12.1').not.toBeNull();
   const problemas = [];
   page.on('console', (m) => {
     if (m.type() === 'error' || /content security policy|refused to/i.test(m.text())) problemas.push(m.text());
@@ -62,4 +72,16 @@ test('la CSP bloquea scripts en línea y conexiones a orígenes no permitidos', 
   expect(resultado.conexion).toBe('bloqueada');
   expect(resultado.violaciones.join(' ')).toMatch(/script-src/);
   expect(resultado.violaciones.join(' ')).toMatch(/connect-src/);
+});
+
+test('el SRI bloquea un script de EmailJS manipulado', async ({ page }) => {
+  const mensajes = [];
+  page.on('console', (m) => mensajes.push(m.text()));
+  // Un CDN comprometido serviría otro contenido en la misma URL.
+  await simularExternos(page, { emailjs: 'window.__manipulado = true; window.emailjs = {};' });
+  await page.goto('/index.html');
+  await page.waitForLoadState('load');
+  expect(await page.evaluate(() => window.__manipulado === true)).toBe(false);
+  expect(await page.evaluate(() => typeof window.emailjs)).toBe('undefined');
+  expect(mensajes.join('\n')).toMatch(/integrity/i);
 });

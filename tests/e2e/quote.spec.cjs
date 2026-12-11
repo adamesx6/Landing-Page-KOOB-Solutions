@@ -1,11 +1,14 @@
 // T4: cotizador por pasos en Chromium. Proxy y EmailJS simulados con page.route / init script.
 // No se envía ningún mensaje real. La URL del proxy es ficticia y se inyecta antes de cargar la página.
 const { test, expect } = require('@playwright/test');
+// index.html lleva SRI en EmailJS: el simulacro solo carga en una copia sin integrity (ver apoyo.cjs).
+const { servirSinSriDeEmailjs } = require('./apoyo.cjs');
 
 // Hosts ficticios, pero dentro de la CSP de la web (connect-src: *.workers.dev y api.emailjs.com).
 const PROXY = 'https://proxy-prueba.invalido.workers.dev/quote';
 
 async function preparar(page, { proxy, emailOk = true, retrasoMs = 0 }) {
+  await servirSinSriDeEmailjs(page);
   const peticiones = { proxy: [], email: [] };
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, async (route) => {
     const url = route.request().url();
