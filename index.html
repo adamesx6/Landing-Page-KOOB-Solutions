@@ -386,47 +386,47 @@
 
           <div class="cot-paso" data-step="1">
             <h3>¿Qué quieres construir?</h3>
-          <fieldset class="cot-grupo" data-step-field="tipo"><legend>Tipo de proyecto</legend>
+          <fieldset class="cot-grupo" data-step-field="tipo" aria-describedby="cot-error-tipo"><legend>Tipo de proyecto</legend>
             <label class="cot-opcion"><input type="radio" name="tipo" value="Aplicación web"><span>Aplicación web</span></label>
             <label class="cot-opcion"><input type="radio" name="tipo" value="App móvil"><span>App móvil</span></label>
             <label class="cot-opcion"><input type="radio" name="tipo" value="Sistema a la medida"><span>Sistema a la medida</span></label>
             <label class="cot-opcion"><input type="radio" name="tipo" value="Otro / no estoy seguro"><span>Otro / no estoy seguro</span></label>
-            <p class="cot-error" data-error-for="tipo" hidden></p>
+            <p class="cot-error" id="cot-error-tipo" data-error-for="tipo" hidden></p>
           </fieldset>
           
           </div>
 
           <div class="cot-paso" data-step="2" hidden>
             <h3>¿Qué tan grande es?</h3>
-          <fieldset class="cot-grupo" data-step-field="alcance"><legend>Alcance</legend>
+          <fieldset class="cot-grupo" data-step-field="alcance" aria-describedby="cot-error-alcance"><legend>Alcance</legend>
             <label class="cot-opcion"><input type="radio" name="alcance" value="Algo sencillo (pocas pantallas)"><span>Algo sencillo (pocas pantallas)</span></label>
             <label class="cot-opcion"><input type="radio" name="alcance" value="Mediano (varios módulos)"><span>Mediano (varios módulos)</span></label>
             <label class="cot-opcion"><input type="radio" name="alcance" value="Grande (varios equipos o sedes)"><span>Grande (varios equipos o sedes)</span></label>
-            <p class="cot-error" data-error-for="alcance" hidden></p>
+            <p class="cot-error" id="cot-error-alcance" data-error-for="alcance" hidden></p>
           </fieldset>
           
           </div>
 
           <div class="cot-paso" data-step="3" hidden>
             <h3>¿Para cuándo lo necesitas?</h3>
-          <fieldset class="cot-grupo" data-step-field="plazo"><legend>Plazo</legend>
+          <fieldset class="cot-grupo" data-step-field="plazo" aria-describedby="cot-error-plazo"><legend>Plazo</legend>
             <label class="cot-opcion"><input type="radio" name="plazo" value="Lo antes posible"><span>Lo antes posible</span></label>
             <label class="cot-opcion"><input type="radio" name="plazo" value="En 1 a 3 meses"><span>En 1 a 3 meses</span></label>
             <label class="cot-opcion"><input type="radio" name="plazo" value="Más de 3 meses"><span>Más de 3 meses</span></label>
             <label class="cot-opcion"><input type="radio" name="plazo" value="Sin fecha definida"><span>Sin fecha definida</span></label>
-            <p class="cot-error" data-error-for="plazo" hidden></p>
+            <p class="cot-error" id="cot-error-plazo" data-error-for="plazo" hidden></p>
           </fieldset>
           
           </div>
 
           <div class="cot-paso" data-step="4" hidden>
             <h3>¿Qué presupuesto tienes pensado?</h3>
-          <fieldset class="cot-grupo" data-step-field="presupuesto"><legend>Presupuesto aproximado</legend>
+          <fieldset class="cot-grupo" data-step-field="presupuesto" aria-describedby="cot-error-presupuesto"><legend>Presupuesto aproximado</legend>
             <label class="cot-opcion"><input type="radio" name="presupuesto" value="Menos de RD$ 100,000"><span>Menos de RD$ 100,000</span></label>
             <label class="cot-opcion"><input type="radio" name="presupuesto" value="RD$ 100,000 a 300,000"><span>RD$ 100,000 a 300,000</span></label>
             <label class="cot-opcion"><input type="radio" name="presupuesto" value="Más de RD$ 300,000"><span>Más de RD$ 300,000</span></label>
             <label class="cot-opcion"><input type="radio" name="presupuesto" value="Prefiero que me orienten"><span>Prefiero que me orienten</span></label>
-            <p class="cot-error" data-error-for="presupuesto" hidden></p>
+            <p class="cot-error" id="cot-error-presupuesto" data-error-for="presupuesto" hidden></p>
           </fieldset>
           <p class="cot-ayuda">Es un aproximado, no te compromete.</p>
           </div>
@@ -435,23 +435,23 @@
             <h3>¿Cómo te contactamos?</h3>
             <div class="cot-campo">
               <label for="cot-nombre">Nombre (obligatorio)</label>
-              <input type="text" id="cot-nombre" name="nombre" autocomplete="name" maxlength="100" placeholder="Tu nombre">
-              <p class="cot-error" data-error-for="nombre" hidden></p>
+              <input type="text" id="cot-nombre" name="nombre" autocomplete="name" maxlength="100" placeholder="Tu nombre" aria-describedby="cot-error-nombre">
+              <p class="cot-error" id="cot-error-nombre" data-error-for="nombre" hidden></p>
             </div>
             <div class="cot-campo">
               <label for="cot-telefono">Teléfono con WhatsApp (obligatorio)</label>
-              <input type="tel" id="cot-telefono" name="telefono" autocomplete="tel" inputmode="tel" placeholder="829-781-7899">
-              <p class="cot-ayuda">Ejemplo: 829-781-7899</p>
-              <p class="cot-error" data-error-for="telefono" hidden></p>
+              <input type="tel" id="cot-telefono" name="telefono" autocomplete="tel" inputmode="tel" placeholder="829-781-7899" aria-describedby="cot-ayuda-telefono cot-error-telefono">
+              <p class="cot-ayuda" id="cot-ayuda-telefono">Ejemplo: 829-781-7899</p>
+              <p class="cot-error" id="cot-error-telefono" data-error-for="telefono" hidden></p>
             </div>
             <div class="cot-campo">
               <label for="cot-correo">Correo (obligatorio)</label>
-              <input type="email" id="cot-correo" name="correo" autocomplete="email" maxlength="254" placeholder="tu@correo.com">
-              <p class="cot-error" data-error-for="correo" hidden></p>
+              <input type="email" id="cot-correo" name="correo" autocomplete="email" maxlength="254" placeholder="tu@correo.com" aria-describedby="cot-error-correo">
+              <p class="cot-error" id="cot-error-correo" data-error-for="correo" hidden></p>
             </div>
             <div class="cot-consentimiento">
-              <label class="cot-check"><input type="checkbox" id="cot-consentimiento" name="consentimiento"><span>Acepto que KOOB me escriba por WhatsApp</span></label>
-              <p class="cot-error" data-error-for="consentimiento" hidden></p>
+              <label class="cot-check"><input type="checkbox" id="cot-consentimiento" name="consentimiento" aria-describedby="cot-error-consentimiento"><span>Acepto que KOOB me escriba por WhatsApp</span></label>
+              <p class="cot-error" id="cot-error-consentimiento" data-error-for="consentimiento" hidden></p>
             </div>
             <div class="cot-honeypot" aria-hidden="true">
               <label for="cot-website">No completar este campo</label>

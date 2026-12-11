@@ -134,6 +134,15 @@
       showErrors({}, false);
     }
 
+    // Al cambiar de paso con los botones, el foco pasa al primer control del paso nuevo:
+    // si no, queda en un botón que se oculta (Siguiente en el paso 5, Atrás en el 1) y se pierde.
+    function focusStep(n) {
+      var step = form.querySelector('.cot-paso[data-step="' + n + '"]');
+      if (!step) return;
+      var target = step.querySelector('input[type="radio"]:checked') || step.querySelector('input:not([tabindex="-1"])');
+      if (target && typeof target.focus === 'function') target.focus();
+    }
+
     function panel(name) {
       show(form, name === 'form');
       show($('cot-enviando'), name === 'enviando');
@@ -200,11 +209,14 @@
       var errors = validateStep(current, values());
       if (Object.keys(errors).length) { showErrors(errors, true); return; }
       goTo(current + 1);
+      focusStep(current);
     });
-    $('cot-atras').addEventListener('click', function () { if (current > 1) goTo(current - 1); });
+    $('cot-atras').addEventListener('click', function () {
+      if (current > 1) { goTo(current - 1); focusStep(current); }
+    });
     form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
     $('cot-reintentar').addEventListener('click', function () { submit(); });
-    $('cot-editar').addEventListener('click', function () { panel('form'); goTo(TOTAL); });
+    $('cot-editar').addEventListener('click', function () { panel('form'); goTo(TOTAL); focusStep(TOTAL); });
 
     goTo(1);
     return { goTo: goTo, submit: submit };
