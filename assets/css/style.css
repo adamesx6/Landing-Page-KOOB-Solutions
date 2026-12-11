@@ -1898,6 +1898,44 @@ img {
   background: var(--koob-900);
 }
 
+/*--------------------------------------------------------------
+# Cotizador por pasos (T4)
+--------------------------------------------------------------*/
+.cot-tarjeta { max-width: 720px; margin: 0 auto; padding: var(--sp-6); background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio-lg); box-shadow: var(--sombra-md); }
+.cot-paso-texto { margin: 0 0 var(--sp-2); font-weight: 600; color: var(--koob-700); }
+.cot-progreso { height: 8px; background: var(--koob-100); border-radius: var(--radio-pill); overflow: hidden; }
+.cot-progreso i { display: block; height: 100%; background: var(--koob-700); border-radius: var(--radio-pill); transition: width 0.3s; }
+.cot-paso h3 { margin: var(--sp-5) 0 var(--sp-4); font-size: 22px; color: var(--tinta); }
+.cot-paso[hidden], .cot-estado[hidden], #quoteForm[hidden], .cot-error[hidden], .cot-navegacion [hidden] { display: none !important; }
+.cot-grupo { border: 0; padding: 0; margin: 0; position: relative; }
+.cot-grupo legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.cot-opcion { display: block; margin: 0 0 var(--sp-3); cursor: pointer; position: relative; }
+.cot-opcion input { position: absolute; opacity: 0; }
+.cot-opcion span { display: block; padding: var(--sp-4); min-height: 48px; border: 2px solid var(--borde-campo); border-radius: var(--radio-md); background: var(--blanco); color: var(--tinta); }
+.cot-opcion input:checked + span { border-color: var(--koob-700); background: var(--koob-100); font-weight: 600; }
+.cot-opcion input:focus-visible + span { outline: 3px solid var(--koob-500); outline-offset: 2px; }
+.cot-campo { margin-bottom: var(--sp-4); }
+.cot-campo label { display: block; margin-bottom: var(--sp-1); font-weight: 600; }
+.cot-campo input[type="text"], .cot-campo input[type="tel"], .cot-campo input[type="email"] { width: 100%; min-height: 48px; padding: 0 var(--sp-4); border: 2px solid var(--borde-campo); border-radius: var(--radio-md); }
+.cot-campo input[aria-invalid="true"] { border-color: var(--error); }
+.cot-campo input:focus-visible, .cot-check input:focus-visible { outline: 3px solid var(--koob-500); outline-offset: 2px; }
+.cot-check { display: flex; gap: var(--sp-3); align-items: flex-start; cursor: pointer; }
+.cot-check input { width: 24px; height: 24px; flex: none; margin-top: 2px; }
+.cot-ayuda { margin: var(--sp-1) 0 0; font-size: 14px; color: var(--tinta-suave); }
+.cot-error { margin: var(--sp-2) 0 0; font-size: 14px; font-weight: 600; color: var(--error); }
+.cot-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.cot-navegacion { display: flex; gap: var(--sp-3); margin-top: var(--sp-5); }
+#cot-siguiente, #cot-enviar { margin-left: auto; }
+.cot-acciones { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-5); }
+@media (min-width: 576px) { .cot-acciones { flex-direction: row; flex-wrap: wrap; } }
+.cot-alerta { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-4); border-radius: var(--radio-md); }
+.cot-alerta-ok { background: var(--exito-fondo); color: var(--exito); }
+.cot-alerta-error { background: var(--error-fondo); color: var(--error); }
+.cot-resumen { white-space: pre-line; background: var(--koob-50); padding: var(--sp-4); border-radius: var(--radio-md); }
+#cot-enviando { text-align: center; }
+.cot-spinner { display: inline-block; width: 32px; height: 32px; border: 4px solid var(--koob-100); border-top-color: var(--koob-700); border-radius: 50%; animation: cot-giro 0.8s linear infinite; }
+@keyframes cot-giro { to { transform: rotate(360deg); } }
+
 /* Movimiento reducido: sin animaciones de AOS ni desplazamientos */
 @media (prefers-reduced-motion: reduce) {
   html {
