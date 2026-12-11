@@ -1955,3 +1955,87 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*--------------------------------------------------------------
+# Contacto por WhatsApp e Instagram y botón flotante (T5)
+--------------------------------------------------------------*/
+#footer .contacto-redes a {
+  color: var(--koob-700);
+  font-weight: 600;
+}
+
+#footer .contacto-redes a:hover,
+#footer .contacto-redes a:focus-visible {
+  color: var(--koob-900);
+  text-decoration: underline;
+}
+
+#footer .contacto-redes i {
+  color: var(--koob-700);
+  margin-right: var(--sp-1);
+}
+
+/* Botón flotante de WhatsApp: círculo de 56 px a 16 px del borde (24 px en escritorio) */
+.whatsapp-flotante {
+  position: fixed;
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: 997;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radio-pill);
+  background: var(--whatsapp);
+  color: var(--tinta);
+  box-shadow: var(--sombra-md);
+  font-size: 28px;
+  line-height: 1;
+  text-decoration: none;
+  transition: background 0.3s, transform 0.3s, bottom 0.3s;
+}
+
+.whatsapp-flotante:hover,
+.whatsapp-flotante:active {
+  background: #22c25e; /* WhatsApp un 8 % más oscuro */
+  color: var(--tinta);
+  transform: translateY(-1px);
+}
+
+.whatsapp-flotante:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
+@media (min-width: 992px) {
+  .whatsapp-flotante {
+    right: var(--sp-5);
+    bottom: var(--sp-5);
+  }
+}
+
+/* Móvil: sube 72 px mientras se ve el cotizador (lo activa assets/js/whatsapp-flotante.js).
+   El «volver arriba» va detrás en el DOM y se apila encima. */
+@media (max-width: 767px) {
+  .whatsapp-flotante--elevado {
+    bottom: calc(var(--sp-4) + var(--sp-8));
+  }
+
+  .whatsapp-flotante--elevado ~ .back-to-top {
+    bottom: calc(var(--sp-4) + var(--sp-8) + 56px + var(--sp-3));
+  }
+}
+
+/* «Volver arriba» se apila encima del flotante, centrado con él */
+.back-to-top {
+  right: 20px;
+  bottom: calc(var(--sp-4) + 56px + var(--sp-3));
+}
+
+@media (min-width: 992px) {
+  .back-to-top {
+    right: 28px;
+    bottom: calc(var(--sp-5) + 56px + var(--sp-3));
+  }
+}
