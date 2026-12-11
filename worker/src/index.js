@@ -29,6 +29,15 @@ const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
 // Controles excepto \t y \n (permitidos solo en el resumen).
 const CONTROL = /[\u0000-\u0008\u000B-\u001F\u007F]/;
 const CONTROL_OR_NEWLINE = /[\u0000-\u001F\u007F]/;
+// Enlaces: el mensaje sale desde el número de KOOB hacia un tercero, así que no se aceptan URL (phishing).
+// Los correos del resumen son legítimos: se quitan antes de buscar enlaces.
+const EMAIL_IN_TEXT = /[^\s@<>]+@[^\s@<>]+\.[A-Za-z]{2,}/g;
+const LINK = /(?:[a-z][a-z0-9+.-]*:\/\/|\bwww\.|\b(?:wa\.me|t\.me|bit\.ly|tinyurl\.com)\b|\b[a-z0-9-]+\.(?:com|net|org|io|me|co|do|app|xyz|top|info|link|ly|site|online|club|click)\b)/i;
+
+/** true si el texto contiene algo parecido a un enlace (ignorando direcciones de correo). */
+export function hasLink(text) {
+  return LINK.test(String(text).replace(EMAIL_IN_TEXT, ' '));
+}
 
 /** Normaliza un teléfono a E.164 o devuelve null. Acepta espacios, guiones, puntos, paréntesis y prefijo 00. */
 export function normalizePhone(value) {
@@ -54,7 +63,7 @@ export function validateBody(body) {
 
   if (typeof name !== 'string') return { ok: false, code: 'INVALID_NAME' };
   const cleanName = name.trim();
-  if (cleanName.length < 2 || cleanName.length > LIMITS.name || CONTROL_OR_NEWLINE.test(cleanName)) {
+  if (cleanName.length < 2 || cleanName.length > LIMITS.name || CONTROL_OR_NEWLINE.test(cleanName) || hasLink(cleanName)) {
     return { ok: false, code: 'INVALID_NAME' };
   }
 
@@ -72,7 +81,7 @@ export function validateBody(body) {
 
   if (typeof summary !== 'string') return { ok: false, code: 'INVALID_SUMMARY' };
   const cleanSummary = summary.replace(/\r\n?/g, '\n').trim();
-  if (!cleanSummary || CONTROL.test(cleanSummary)) return { ok: false, code: 'INVALID_SUMMARY' };
+  if (!cleanSummary || CONTROL.test(cleanSummary) || hasLink(cleanSummary)) return { ok: false, code: 'INVALID_SUMMARY' };
   if (cleanSummary.length > MAX_MESSAGE) return { ok: false, code: 'MESSAGE_TOO_LONG' };
 
   if (consent !== true) return { ok: false, code: 'CONSENT_REQUIRED' };

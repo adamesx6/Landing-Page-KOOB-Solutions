@@ -2,7 +2,8 @@
 // No se envía ningún mensaje real. La URL del proxy es ficticia y se inyecta antes de cargar la página.
 const { test, expect } = require('@playwright/test');
 
-const PROXY = 'https://proxy.invalido.test/quote';
+// Hosts ficticios, pero dentro de la CSP de la web (connect-src: *.workers.dev y api.emailjs.com).
+const PROXY = 'https://proxy-prueba.invalido.workers.dev/quote';
 
 async function preparar(page, { proxy, emailOk = true, retrasoMs = 0 }) {
   const peticiones = { proxy: [], email: [] };
@@ -11,7 +12,7 @@ async function preparar(page, { proxy, emailOk = true, retrasoMs = 0 }) {
     if (url.includes('@emailjs/browser')) {
       // EmailJS simulado: registra el envío y responde ok o error.
       const cuerpo = `window.emailjs = { init() {}, sendForm() { return Promise.resolve(); },
-        send(s, t, p) { fetch('https://emailjs.invalido.test/send', { method: 'POST', body: JSON.stringify(p) });
+        send(s, t, p) { fetch('https://api.emailjs.com/prueba/send', { method: 'POST', body: JSON.stringify(p) });
           return ${emailOk ? 'Promise.resolve({ status: 200 })' : 'Promise.reject({ status: 400 })'}; } };`;
       return route.fulfill({ status: 200, contentType: 'text/javascript', body: cuerpo });
     }
@@ -21,7 +22,7 @@ async function preparar(page, { proxy, emailOk = true, retrasoMs = 0 }) {
       if (proxy === 'ok') return route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}', headers: { 'access-control-allow-origin': '*' } });
       return route.fulfill({ status: 500, contentType: 'application/json', body: '{}', headers: { 'access-control-allow-origin': '*' } });
     }
-    if (url.includes('emailjs.invalido.test')) {
+    if (url.includes('api.emailjs.com/prueba/send')) {
       peticiones.email.push(route.request().postDataJSON());
       return route.fulfill({ status: 200, body: '', headers: { 'access-control-allow-origin': '*' } });
     }
