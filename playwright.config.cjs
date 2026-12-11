@@ -1,6 +1,7 @@
 // Pruebas de navegador (Playwright 1.65.2, solo Chromium). No forman parte de `npm run ci`.
 // Instalar sin guardar en package.json:
-//   npm install --no-save playwright@1.65.2 @playwright/test@1.65.2
+//   npm install --no-save playwright@1.65.2 @playwright/test@1.65.2 @emailjs/browser@3.12.1
+//   (@emailjs/browser: tests/e2e/seguridad.spec.cjs sirve sus bytes reales para comprobar el SRI sin red)
 // Ejecutar: npx playwright test
 const { defineConfig } = require('@playwright/test');
 
