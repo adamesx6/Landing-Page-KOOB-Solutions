@@ -2,9 +2,12 @@
 // Todo lo que no es el servidor local se intercepta; lo que no tiene simulación se aborta y se
 // registra en `bloqueadas`, y cada prueba exige que esa lista quede vacía (cero peticiones reales).
 const { test, expect } = require('@playwright/test');
+const { servirSinSriDeEmailjs } = require('./apoyo.cjs');
 
-const PROXY = 'https://proxy.invalido.test/quote';
-const EMAILJS_ENVIO = 'https://emailjs.invalido.test/send';
+// Hosts ficticios, pero dentro de la CSP de la web (connect-src: *.workers.dev y api.emailjs.com);
+// page.route los intercepta antes de salir a la red.
+const PROXY = 'https://proxy-sidobe.invalido.workers.dev/quote';
+const EMAILJS_ENVIO = 'https://api.emailjs.com/prueba-sidobe/send';
 const CORS = { 'access-control-allow-origin': '*' };
 const JSON_H = { ...CORS, 'content-type': 'application/json' };
 
@@ -13,6 +16,8 @@ const JSON_H = { ...CORS, 'content-type': 'application/json' };
  */
 async function preparar(page, { proxy, emailOk = true }) {
   const reg = { proxy: [], email: [], bloqueadas: [] };
+  // EmailJS se carga con SRI: se sirve index.html sin integrity para poder simularlo (ver apoyo.cjs).
+  await servirSinSriDeEmailjs(page);
   await page.route(/^(?!http:\/\/127\.0\.0\.1)/, async (route) => {
     const req = route.request();
     const url = req.url();
@@ -105,6 +110,10 @@ test('tiempo agotado (8 s sin respuesta): respaldo por EmailJS', async ({ page }
   const reg = await preparar(page, { proxy: 'colgado' });
   await page.clock.install();
   await page.goto('/index.html');
+  // Se pausa el reloj falso: install() lo deja avanzar con el tiempo real y, bajo carga en
+  // paralelo, los 8 s podían cumplirse solos antes de runFor. Pausado, solo avanza con runFor.
+  const ahora = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(ahora + 1000);
   await completar(page);
   await enviar(page);
   await expect.poll(() => reg.proxy.length).toBe(1);
@@ -228,7 +237,9 @@ test('Contacto: enlaces de WhatsApp e Instagram', async ({ page }) => {
 test('el bloqueo funciona: una petición a un dominio no simulado se aborta y se registra', async ({ page }) => {
   const reg = await preparar(page, { proxy: 'ok' });
   await page.goto('/index.html');
-  const resultado = await page.evaluate(() => fetch('https://real.example.com/x').then(() => 'pasó', () => 'bloqueada'));
+  // Host permitido por la CSP (si no, el navegador lo corta antes y el route no lo vería) pero sin simular.
+  const url = 'https://no-simulado.invalido.workers.dev/x';
+  const resultado = await page.evaluate((u) => fetch(u).then(() => 'pasó', () => 'bloqueada'), url);
   expect(resultado).toBe('bloqueada');
-  expect(reg.bloqueadas).toEqual(['GET https://real.example.com/x']);
+  expect(reg.bloqueadas).toEqual([`GET ${url}`]);
 });
