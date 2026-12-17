@@ -53,7 +53,7 @@ Cualquier otro enlace local roto hace fallar la comprobación.
 - Pruebas de navegador de la landing (T3): `tests/e2e/*.spec.cjs`, con `playwright.config.cjs` (un único proyecto chromium; las vistas móviles cambian el viewport). Comprueban a 375, 768 y 1280 px que no hay scroll horizontal ni errores de consola, el contraste del hero y sus botones, el teclado en el menú móvil y los filtros del portafolio. Google Fonts y EmailJS se simulan, así que no usan la red ni envían nada. Para ejecutarlas, sin tocar `package.json` y sin instalar navegadores:
 
   ```bash
-  npm install --no-save playwright@1.65.2 @playwright/test@1.65.2
+  npm install --no-save playwright@1.65.2 @playwright/test@1.65.2 @emailjs/browser@3.12.1
   npx playwright test
   ```
 

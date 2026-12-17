@@ -1,6 +1,8 @@
 // T5: contacto por WhatsApp e Instagram y botón flotante de WhatsApp en Chromium (375 y 1280 px).
 // Los recursos externos se simulan y ningún enlace externo se llega a abrir ni se envía nada.
 const { test, expect } = require('@playwright/test');
+// index.html lleva SRI en EmailJS: el simulacro solo carga en una copia sin integrity (ver apoyo.cjs).
+const { servirSinSriDeEmailjs } = require('./apoyo.cjs');
 
 const WA = 'https://wa.me/18297817899';
 const WA_TEXTO = `${WA}?text=`;
@@ -9,6 +11,7 @@ const IG = 'https://instagram.com/koobsol';
 const EMAILJS_SIMULADO = 'window.emailjs = { init() {}, sendForm() { return Promise.resolve(); } };';
 
 async function prepararPagina(page) {
+  await servirSinSriDeEmailjs(page);
   const errores = [];
   page.on('console', (m) => { if (m.type() === 'error') errores.push(`consola: ${m.text()}`); });
   page.on('pageerror', (e) => errores.push(`pageerror: ${e.message}`));

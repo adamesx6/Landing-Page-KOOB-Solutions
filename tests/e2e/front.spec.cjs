@@ -2,12 +2,15 @@
 // Los recursos externos (Google Fonts y EmailJS por CDN) se simulan: la prueba no depende de la red
 // ni usa claves reales. El simulacro de EmailJS no envía nada.
 const { test, expect } = require('@playwright/test');
+// index.html lleva SRI en EmailJS: el simulacro solo carga en una copia sin integrity (ver apoyo.cjs).
+const { servirSinSriDeEmailjs } = require('./apoyo.cjs');
 
 const ANCHOS = [375, 768, 1280];
 
 const EMAILJS_SIMULADO = 'window.emailjs = { init() {}, sendForm() { return Promise.resolve(); } };';
 
 async function prepararPagina(page) {
+  await servirSinSriDeEmailjs(page);
   const errores = [];
   page.on('console', (m) => { if (m.type() === 'error') errores.push(`consola: ${m.text()}`); });
   page.on('pageerror', (e) => errores.push(`pageerror: ${e.message}`));

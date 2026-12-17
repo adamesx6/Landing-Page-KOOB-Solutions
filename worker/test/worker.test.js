@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryStore } from '../src/rate-limit.js';
-import { createHandler, normalizePhone, MAX_MESSAGE, SIDOBE_BASE } from '../src/index.js';
+import { createHandler, hasLink, normalizePhone, MAX_MESSAGE, SIDOBE_BASE } from '../src/index.js';
 
 // Valores ficticios, solo para pruebas.
 const FAKE_SECRET = 'clave-ficticia-de-prueba-0000';
@@ -243,6 +243,10 @@ const invalidCases = [
   ['resumen vacío', { summary: '   ' }, 'INVALID_SUMMARY'],
   ['resumen no texto', { summary: { a: 1 } }, 'INVALID_SUMMARY'],
   ['resumen con caracteres de control', { summary: 'hola\u0000' }, 'INVALID_SUMMARY'],
+  ['enlace en el resumen', { summary: 'Mira https://malo.example/pago' }, 'INVALID_SUMMARY'],
+  ['dominio sin esquema en el resumen', { summary: 'Entra a pago-seguro.com ya' }, 'INVALID_SUMMARY'],
+  ['wa.me en el resumen', { summary: 'Escribe a wa.me/18095550000' }, 'INVALID_SUMMARY'],
+  ['enlace en el nombre', { name: 'www.malo.example' }, 'INVALID_NAME'],
   ['sin consentimiento', { consent: false }, 'CONSENT_REQUIRED'],
   ['consentimiento como texto', { consent: 'true' }, 'CONSENT_REQUIRED'],
 ];
@@ -343,6 +347,13 @@ test('sin ALLOWED_ORIGINS se rechaza cualquier origen de navegador', async () =>
 });
 
 // ---------- Normalización ----------
+
+test('hasLink ignora correos y detecta enlaces', () => {
+  assert.equal(hasLink('Correo: ana@empresa.com'), false);
+  assert.equal(hasLink('Proyecto: Web\nPresupuesto: 1000-3000 USD'), false);
+  assert.equal(hasLink('http://x.y'), true);
+  assert.equal(hasLink('visita malo.xyz'), true);
+});
 
 test('normalizePhone', () => {
   assert.equal(normalizePhone('+1 829-781-7899'), '+18297817899');
