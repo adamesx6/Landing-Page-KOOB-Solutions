@@ -118,7 +118,7 @@ test.describe('sin conexión', () => {
     await page.waitForLoadState('load');
     await context.setOffline(true);
 
-    const opciones = ['App móvil', 'Mediano (varios módulos)', 'En 1 a 3 meses', 'Prefiero que me orienten'];
+    const opciones = ['App móvil', 'Mediano (varios módulos)', 'En 1 a 3 meses', 'De RD$25 mil a RD$150 mil'];
     for (let i = 0; i < opciones.length; i++) {
       await expect(page.getByText(opciones[i], { exact: true })).toBeVisible(); // el paso ya se mostró
       await page.getByLabel(opciones[i]).check({ force: true });
