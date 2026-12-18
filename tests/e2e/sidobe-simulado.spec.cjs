@@ -59,7 +59,7 @@ async function preparar(page, { proxy, emailOk = true }) {
 }
 
 async function completar(page, { consentir = true } = {}) {
-  for (const opcion of ['App móvil', 'Mediano (varios módulos)', 'En 1 a 3 meses', 'Prefiero que me orienten']) {
+  for (const opcion of ['App móvil', 'Mediano (varios módulos)', 'En 1 a 3 meses', 'De RD$25 mil a RD$150 mil']) {
     await page.getByLabel(opcion).check({ force: true });
     await page.getByRole('button', { name: 'Siguiente' }).click();
   }

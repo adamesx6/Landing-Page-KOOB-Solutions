@@ -42,8 +42,11 @@ async function preparar(page, { proxy, emailOk = true, retrasoMs = 0 }) {
   return peticiones;
 }
 
-async function elegirYAvanzar(page) {
-  for (const opcion of ['App móvil', 'Mediano (varios módulos)', 'En 1 a 3 meses', 'Prefiero que me orienten']) {
+const RANGOS = ['Menos de RD$25 mil', 'De RD$25 mil a RD$150 mil', 'Más de RD$150 mil'];
+const PRESUPUESTO = RANGOS[1];
+
+async function elegirYAvanzar(page, presupuesto = PRESUPUESTO) {
+  for (const opcion of ['App móvil', 'Mediano (varios módulos)', 'En 1 a 3 meses', presupuesto]) {
     await page.getByLabel(opcion).check({ force: true });
     await page.getByRole('button', { name: 'Siguiente' }).click();
   }
@@ -75,6 +78,22 @@ test('no se avanza con campos vacíos o inválidos y se muestra el error', async
   await expect(page.locator('#cot-enviando')).toBeHidden();
 });
 
+test('presupuesto: muestra exactamente tres rangos y sin elegir uno no se avanza', async ({ page }) => {
+  await preparar(page, { proxy: 'ok' });
+  for (const opcion of ['App móvil', 'Mediano (varios módulos)', 'En 1 a 3 meses']) {
+    await page.getByLabel(opcion).check({ force: true });
+    await page.getByRole('button', { name: 'Siguiente' }).click();
+  }
+  await expect(page.locator('#cot-paso-texto')).toHaveText('Paso 4 de 5');
+  const grupo = page.locator('fieldset[data-step-field="presupuesto"]');
+  await expect(grupo.locator('input[type="radio"]')).toHaveCount(3);
+  await expect(grupo.locator('label.cot-opcion')).toHaveText(RANGOS);
+  await page.getByRole('button', { name: 'Siguiente' }).click();
+  await expect(page.locator('[data-error-for="presupuesto"]')).toBeVisible();
+  await expect(page.locator('[data-error-for="presupuesto"]')).toHaveText('Elige un presupuesto aproximado para continuar.');
+  await expect(page.locator('#cot-paso-texto')).toHaveText('Paso 4 de 5');
+});
+
 test('sin consentimiento no se envía ninguna petición', async ({ page }) => {
   const p = await preparar(page, { proxy: 'ok' });
   await elegirYAvanzar(page);
@@ -95,13 +114,29 @@ test('proxy ok: enviado por WhatsApp y enlace wa.me con el resumen', async ({ pa
   expect(p.proxy).toHaveLength(1);
   expect(p.proxy[0]).toMatchObject({ phone: '+18295550100', consent: true, website: '' });
   expect(p.email).toHaveLength(0);
+  expect(p.proxy[0].summary).toContain('Presupuesto aproximado: ' + PRESUPUESTO);
   const href = await page.getByRole('link', { name: 'Continuar por WhatsApp' }).getAttribute('href');
   expect(href.startsWith('https://wa.me/18297817899?text=')).toBe(true);
   const resumen = decodeURIComponent(href.split('?text=')[1]);
   expect(resumen).toContain('App móvil');
   expect(resumen).toContain('Cliente de Prueba');
+  expect(resumen).toContain('Presupuesto aproximado: ' + PRESUPUESTO);
   await expect(page.locator('#cot-resumen')).toHaveText(resumen);
 });
+
+for (const rango of RANGOS) {
+  test(`presupuesto «${rango}»: llega al proxy y al enlace de WhatsApp`, async ({ page }) => {
+    const p = await preparar(page, { proxy: 'ok' });
+    await elegirYAvanzar(page, rango);
+    await datos(page);
+    await page.getByRole('button', { name: 'Enviar solicitud' }).click();
+    await expect(page.locator('#cot-exito-titulo')).toHaveText('Enviado por WhatsApp, revisa tu mensaje para confirmar');
+    expect(p.proxy[0].summary).toContain('Presupuesto aproximado: ' + rango + '\n');
+    const href = await page.getByRole('link', { name: 'Continuar por WhatsApp' }).getAttribute('href');
+    const resumen = decodeURIComponent(href.split('?text=')[1]);
+    expect(resumen).toContain('Presupuesto aproximado: ' + rango + '\n');
+  });
+}
 
 test('proxy 500 y EmailJS ok: enviado por correo, con el botón de WhatsApp', async ({ page }) => {
   const p = await preparar(page, { proxy: 'error', emailOk: true });
@@ -112,6 +147,7 @@ test('proxy 500 y EmailJS ok: enviado por correo, con el botón de WhatsApp', as
   await expect(page.getByRole('link', { name: 'Continuar por WhatsApp' })).toBeVisible();
   await expect.poll(() => p.email.length).toBe(1);
   expect(p.email[0].mensaje).toContain('Proyecto: App móvil');
+  expect(p.email[0].mensaje).toContain('Presupuesto aproximado: ' + PRESUPUESTO);
 });
 
 test('ambos fallan: error con reintentar, que vuelve a intentar', async ({ page }) => {
@@ -216,7 +252,7 @@ test.describe('375 px: revisión visual', () => {
     await preparar(page, { proxy: 'ok', retrasoMs: 1500 });
     await page.getByRole('button', { name: 'Siguiente' }).click();
     await sinDesborde(page, 'paso1-error', testInfo);
-    const opciones = [[1, 'App móvil'], [2, 'Grande (varios equipos o sedes)'], [3, 'En 1 a 3 meses'], [4, 'RD$ 100,000 a 300,000']];
+    const opciones = [[1, 'App móvil'], [2, 'Grande (varios equipos o sedes)'], [3, 'En 1 a 3 meses'], [4, PRESUPUESTO]];
     for (const [n, opcion] of opciones) {
       await page.getByLabel(opcion).check({ force: true });
       await sinDesborde(page, `paso${n}`, testInfo);
@@ -260,7 +296,7 @@ test.describe('375 px: revisión visual', () => {
     await page.getByRole('button', { name: 'Siguiente' }).click();
     await page.getByRole('button', { name: 'Siguiente' }).click();
     await comprobarContraste(page, 'paso 2 con error');
-    for (const opcion of ['Mediano (varios módulos)', 'En 1 a 3 meses', 'Prefiero que me orienten']) {
+    for (const opcion of ['Mediano (varios módulos)', 'En 1 a 3 meses', PRESUPUESTO]) {
       await page.getByLabel(opcion).check({ force: true });
       await page.getByRole('button', { name: 'Siguiente' }).click();
     }
